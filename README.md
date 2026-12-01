@@ -85,7 +85,7 @@ To run automatically in the background as a `systemd` service, (replacing '/home
    [Service]
    Type=simple
    User=root
-   WorkingDirectory=/home/myers/ble_broadcaster
+   WorkingDirectory=/home/pi/ble_broadcaster
    # Give the Linux kernel 5 seconds to load the hcitool/hci0 hardware stack before executing
    ExecStartPre=/bin/sleep 5
    # FIX: Points to your copied working script asset
