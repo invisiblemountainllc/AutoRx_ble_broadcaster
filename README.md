@@ -35,7 +35,7 @@ Edit the constants at the top of the script to adjust network or timing behavior
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `UDP_IP` | `"0.0.0.0"` | Interface IP to listen on |
+| `UDP_IP` | `"0.0.0.0"` | Interface IP to listen on (or use "127.0.0.1" for local only) |
 | `UDP_PORT` | `55673` | UDP port matching AutoRx `PAYLOAD_SUMMARY` output |
 | `ACTIVE_UPDATE_INTERVAL` | `1.0` | Payload refresh rate (seconds) during active tracking |
 | `SLOW_UPDATE_INTERVAL` | `10.0` | Payload refresh rate (seconds) in slow mode |
