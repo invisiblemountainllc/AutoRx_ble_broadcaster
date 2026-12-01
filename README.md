@@ -1,2 +1,80 @@
-# ble_broadcaster
-Add BLE capability to an AutoRx Receiver Setup
+# AutoRx BLE Telemetry Broadcaster
+
+A lightweight Python script for Raspberry Pi that listens for [radiosonde_auto_rx](https://github.com) JSON telemetry packets over UDP and rebroadcasts the data locally via Bluetooth Low Energy (BLE) advertisements.
+
+## Features
+- **Compact 27-Byte Binary Payload:** Packs 9 key telemetry fields (`callsign`, `latitude`, `longitude`, `altitude`, `speed`, `heading`, `time`, `vel_v`, `vel_h`) into a standard 31-byte BLE manufacturer-specific advertisement packet (`0x3027`).
+- **Smart Power & Duty-Cycle Management:**
+  - **Active Mode:** Broadcasts every **100–150 ms** (updating payload every **1.0 s**) while the sonde is actively moving.
+  - **Slow Mode:** Drops to a **10-second** broadcast interval after **15 minutes** of no movement or lost signal.
+  - **Auto-Stop:** Halts BLE advertising completely after **2 hours** stationary/lost, automatically waking back up if a new callsign is detected.
+- **Zero External Python Dependencies:** Uses only the Python 3 standard library (`socket`, `struct`, `json`, `subprocess`) alongside native Linux BlueZ tools (`hciconfig` and `hcitool`).
+
+## Requirements
+- **Hardware:** Raspberry Pi with onboard Bluetooth (`hci0`)
+- **OS & Tools:** Raspberry Pi OS (or Linux) with `bluez` utilities installed (`hcitool`, `hciconfig`)
+- **Python:** Python 3.7+
+- **Permissions:** `sudo` privileges (required to stop the `bluetooth` service and write raw HCI commands to `hci0`)
+
+## Configuration
+Edit the constants at the top of the script to adjust network or timing behavior:
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `UDP_IP` | `"0.0.0.0"` | Interface IP to listen on |
+| `UDP_PORT` | `55673` | UDP port matching AutoRx `PAYLOAD_SUMMARY` output |
+| `ACTIVE_UPDATE_INTERVAL` | `1.0` | Payload refresh rate (seconds) during active tracking |
+| `SLOW_UPDATE_INTERVAL` | `10.0` | Payload refresh rate (seconds) in slow mode |
+| `SLOW_THRESHOLD` | `900` (15m) | Stationary/lost time before switching to slow mode |
+| `STOP_THRESHOLD` | `7200` (2h) | Stationary/lost time before stopping BLE broadcasts |
+
+## BLE Payload Specification (`27 Bytes`)
+Packed in native little-endian format (`=9siiHHBHhB`) inside a `0xFF` Manufacturer Specific Data header (`0x3027`):
+
+| Offset | Type | Field | Scaling / Notes |
+| :--- | :--- | :--- | :--- |
+| `0–8` | `9s` | Callsign | Null-padded ASCII (`DFM-` prefix stripped, max 8 chars) |
+| `9–12` | `int32` | Latitude | Degrees × `1,000,000` |
+| `13–16` | `int32` | Longitude | Degrees × `1,000,000` |
+| `17–18` | `uint16` | Altitude | Meters (`0` to `65535`) |
+| `19–20` | `uint16` | Speed | m/s × `100` |
+| `21` | `uint8` | Heading | Mapped `0–360°` to `0–255` |
+| `22–23` | `uint16` | Time | Seconds of day divided by `2` (`0` to `43199`) |
+| `24–25` | `int16` | Vertical Velocity | cm/s (`vel_v` × `100`) |
+| `26` | `uint8` | Horizontal Velocity | `vel_h` × `2` |
+
+## Usage
+
+1. **Configure AutoRx:** Ensure `radiosonde_auto_rx` is configured to send `PAYLOAD_SUMMARY` UDP packets to port `55673`.
+2. **Make the script executable:**
+   ```bash
+   chmod +x ble_broadcaster.py
+   ```
+3. **Run the broadcaster:**
+   ```bash
+   sudo python3 ble_broadcaster.py
+   ```
+   *(Note: The script automatically stops the system `bluetooth` daemon on startup so it can take exclusive control of `hci0`.)*
+
+## Running on Boot (Optional)
+To run automatically in the background as a `systemd` service:
+1. Create a service file at `/etc/systemd/system/autorx-ble.service`:
+   ```ini
+   [Unit]
+   Description=AutoRx BLE Telemetry Broadcaster
+   After=network.target bluetooth.target
+
+   [Service]
+   ExecStart=/usr/bin/python3 /home/pi/ble_broadcaster.py
+   Restart=always
+   User=root
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+2. Enable and start the service:
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now autorx-ble.service
+   ```
+
