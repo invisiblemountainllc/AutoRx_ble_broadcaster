@@ -71,7 +71,7 @@ Packed in native little-endian format (`=9siiHHBHhB`) inside a `0xFF` Manufactur
    *(Note: The script automatically stops the system `bluetooth` daemon on startup so it can take exclusive control of `hci0`.)*
 
 ## Running on Boot (Optional)
-To run automatically in the background as a `systemd` service:
+To run automatically in the background as a `systemd` service, (replacing '/home/pi' with the location of the ble_broadcaster.py script):
 1. Create a service file at `/etc/systemd/system/autorx-ble.service`:
    ```ini
    [Unit]
