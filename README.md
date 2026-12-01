@@ -16,6 +16,20 @@ A lightweight Python script for Raspberry Pi that listens for [radiosonde_auto_r
 - **Python:** Python 3.7+
 - **Permissions:** `sudo` privileges (required to stop the `bluetooth` service and write raw HCI commands to `hci0`)
 
+### Verifying & Installing BlueZ Utilities
+1. Check if `hcitool` and `hciconfig` are installed:
+   ```bash
+   which hcitool hciconfig
+   ```
+2. If either command is missing, install the `bluez` package:
+   ```bash
+   sudo apt update && sudo apt install -y bluez
+   ```
+3. Verify your Bluetooth adapter (`hci0`) is detected:
+   ```bash
+   hciconfig -a
+   ```
+   
 ## Configuration
 Edit the constants at the top of the script to adjust network or timing behavior:
 
