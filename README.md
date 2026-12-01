@@ -75,13 +75,25 @@ To run automatically in the background as a `systemd` service, (replacing '/home
 1. Create a service file at `/etc/systemd/system/autorx-ble.service`:
    ```ini
    [Unit]
-   Description=AutoRx BLE Telemetry Broadcaster
-   After=network.target bluetooth.target
+   Description=AutoRx UDP JSON to BLE Broadcaster Service
+   # Force systemd to wait until the network is up, but ignore the bluetooth target state
+   After=network-online.target
+   Wants=network-online.target
+   # Explicitly stop or prevent standard bluetooth managers from conflicting
+   Conflicts=bluetooth.service
 
    [Service]
+   Type=simple
+   User=root
+   WorkingDirectory=/home/myers/ble_broadcaster
+   # Give the Linux kernel 5 seconds to load the hcitool/hci0 hardware stack before executing
+   ExecStartPre=/bin/sleep 5
+   # FIX: Points to your copied working script asset
    ExecStart=/usr/bin/python3 /home/pi/ble_broadcaster.py
    Restart=always
-   User=root
+   RestartSec=5
+   StandardOutput=journal
+   StandardError=journal
 
    [Install]
    WantedBy=multi-user.target
