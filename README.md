@@ -29,6 +29,34 @@ A lightweight Python script for Raspberry Pi that listens for [radiosonde_auto_r
    ```bash
    hciconfig -a
    ```
+### Check and Unblock Bluetooth (`rfkill`)
+
+On headless or fresh Raspberry Pi OS (Trixie) installations, Bluetooth is often soft-blocked at the kernel level until a wireless regulatory country code is configured.
+
+#### Quick One-Liner (Unblock & Persist)
+Replace `US` with your two-letter ISO country code (e.g., `GB`, `CA`, `DE`) and run:
+```bash
+sudo raspi-config nonint do_wifi_country US && sudo rfkill unblock bluetooth && rfkill list bluetooth
+```
+
+#### Step-by-Step Verification
+1. **Check the current block status:**
+   ```bash
+   rfkill list bluetooth
+   ```
+   If the output shows `Soft blocked: yes`, the kernel is blocking the radio.
+
+2. **Unblock the Bluetooth radio immediately:**
+   ```bash
+   sudo rfkill unblock bluetooth
+   ```
+
+3. **Prevent re-blocking on reboot:**
+   Set your wireless country code non-interactively (or via `sudo raspi-config` > **Localisation Options** > **WLAN Country**):
+   ```bash
+   sudo raspi-config nonint do_wifi_country US
+   ```
+
    
 ## Configuration
 Edit the constants at the top of the script to adjust network or timing behavior:
