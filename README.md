@@ -39,7 +39,7 @@ Replace `US` with your two-letter ISO country code (e.g., `GB`, `CA`, `DE`) and 
 sudo raspi-config nonint do_wifi_country US && sudo rfkill unblock bluetooth && rfkill list bluetooth
 ```
 
-#### Step-by-Step Verification
+#### If you didn't execute the Quick One-Liner, do this Step-by-Step Verification instead
 1. **Check the current block status:**
    ```bash
    rfkill list bluetooth
