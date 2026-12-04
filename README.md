@@ -88,11 +88,15 @@ Packed in native little-endian format (`=9siiHHBHhB`) inside a `0xFF` Manufactur
 ## Usage
 
 1. **Configure AutoRx:** Ensure `radiosonde_auto_rx` is configured to send `PAYLOAD_SUMMARY` UDP packets to port `55673`.
-2. **Make the script executable:**
+2. **Create ble_broadcaster.py** Create the ble_broadcaster.py file on your Raspberry Pi.
    ```bash
-   chmod +x ble_broadcaster.py
+   sudo nano ble_broadcaster.py
+   ```   
+3. **Make the script executable:**
+   ```bash
+   sudo chmod +x ble_broadcaster.py
    ```
-3. **Run the broadcaster:**
+4. **Run the broadcaster:** Make sure the ble_broadcaster.py runs with no errors.
    ```bash
    sudo python3 ble_broadcaster.py
    ```
@@ -100,7 +104,7 @@ Packed in native little-endian format (`=9siiHHBHhB`) inside a `0xFF` Manufactur
 
 ## Running on Boot (Optional)
 To run automatically in the background as a `systemd` service, (replacing '/home/pi' with the location of the ble_broadcaster.py script):
-1. Create a service file at `/etc/systemd/system/autorx-ble.service`:
+1. Create a service file with `sudo nano /etc/systemd/system/autorx-ble.service`:
    ```ini
    [Unit]
    Description=AutoRx UDP JSON to BLE Broadcaster Service
