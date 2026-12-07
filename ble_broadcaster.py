@@ -18,7 +18,7 @@ SLOW_UPDATE_INTERVAL = 10.0  # Rate after 15 mins stationary / lost signal
 
 # Stationary / signal-loss thresholds (seconds)
 SLOW_THRESHOLD = 15 * 60  # 15 minutes
-STOP_THRESHOLD = 2 * 3600  # 2 hours
+STOP_THRESHOLD = 1 * 3600  # 1 hour
 
 # Coordinate change tolerance (~0.11 meters at 1e-6 degrees)
 COORD_EPSILON = 1e-6
