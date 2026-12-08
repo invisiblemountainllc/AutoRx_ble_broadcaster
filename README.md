@@ -1,6 +1,6 @@
 # AutoRx BLE Telemetry Broadcaster
 
-A lightweight Python script for Raspberry Pi that listens for [radiosonde_auto_rx](https://github.com) JSON telemetry packets over UDP and rebroadcasts the data locally via Bluetooth Low Energy (BLE) advertisements.
+A lightweight Python script for Raspberry Pi that listens for [radiosonde_auto_rx](https://github.com) JSON telemetry packets over UDP and rebroadcasts the data locally via Bluetooth Low Energy (BLE) advertisements. Questions or comments? [Email me](mailto:gregg@invisiblemountainllc.com)
 
 ## Features
 - **Compact 27-Byte Binary Payload:** Packs 9 key telemetry fields (`callsign`, `latitude`, `longitude`, `altitude`, `speed`, `heading`, `time`, `vel_v`, `vel_h`) into a standard 31-byte BLE manufacturer-specific advertisement packet (`0x3027`).
